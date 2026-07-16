@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<!-- CyberArk PAM Training Sandbox · Created by Denise Banks · 2026 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberArk PAM Training Sandbox — Denise Banks</title>
+<style>
+  :root{
+    --navy:#081a30; --navy-2:#0e2440; 
+    --navy-3:#17325a; --cyan:#00c4b3; --blue:#0072ce; --blue-d:#005ba6;
+    --bg:#eef1f6; --card:#ffffff; --border:#dfe5ee; --border-2:#eaeef5;
+    --text:#1c2b3a; --muted:#5b6b7d; --faint:#93a3b5;
+    --green:#1e8e5a; --green-bg:#e2f3ea; --amber:#b97a0b; --amber-bg:#fdf3df;
+    --red:#c43d2c; --red-bg:#fbeae7; --purple:#6d4fc4; --purple-bg:#efeafb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px;height:100vh;overflow:hidden}
+  ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#c3cddb;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+  /* ============ TOP BAR ============ */
+  .topbar{height:50px;background:var(--navy);display:flex;align-items:center;padding:0 14px;gap:14px;color:#fff;position:relative;z-index:20}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:1.6px;font-size:14px}
+  .logo svg{display:block}
+  .logo .sub{font-weight:400;letter-spacing:.2px;color:#8fa6bd;font-size:11.5px;border-left:1px solid #2c4361;padding-left:10px;margin-left:2px}
+  .sandbox-pill{background:linear-gradient(90deg,#00c4b3,#00a9d4);color:#03211d;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.8px}
+  .gsearch{flex:1;max-width:420px;position:relative;margin-left:12px}
+  .gsearch input{width:100%;background:#12294a;border:1px solid #22406b;color:#dce7f2;padding:7px 12px 7px 32px;border-radius:5px;font-size:12.5px}
+  .gsearch input::placeholder{color:#5f7897}
+  .gsearch svg{position:absolute;left:10px;top:8px;opacity:.55}
+  .topbar .spacer{flex:1}
+  .tb-ic{position:relative;width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#a9bdd2}
+  .tb-ic:hover{background:#13294a;color:#fff}
+  .tb-ic .dot{position:absolute;top:5px;right:6px;min-width:15px;height:15px;background:#e0432f;border-radius:8px;font-size:9.5px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;padding:0 3px}
+  .userchip{display:flex;align-items:center;gap:9px;font-size:12px;color:#c8d5e2;padding-left:12px;border-left:1px solid #22406b}
+  .avatar{width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,#0072ce,#00c4b3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+  .userchip small{display:block;color:#6f89a6;font-size:10.5px}
+  .notifpanel{position:absolute;top:48px;right:150px;width:330px;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(8,26,48,.25);display:none;color:var(--text);overflow:hidden}
+  .notifpanel.show{display:block}
+  .notifpanel h4{padding:11px 14px;font-size:12.5px;border-bottom:1px solid var(--border)}
+  .notif{padding:10px 14px;border-bottom:1px solid var(--border-2);display:flex;gap:10px;cursor:pointer}
+  .notif:hover{background:#f6f9fd}
+  .notif:last-child{border-bottom:none}
+  .risk{min-width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
+  .notif .t{font-size:12px;font-weight:600}
+  .notif .d{font-size:11px;color:var(--muted);margin-top:1px}
+  /* ============ LAYOUT ============ */
+  .shell{display:flex;height:calc(100vh - 50px)}
+  .sidenav{width:200px;background:var(--navy-2);color:#b9c9da;flex-shrink:0;display:flex;flex-direction:column;padding-top:8px;overflow-y:auto}
+  .nav-sec{font-size:9.5px;letter-spacing:1.4px;color:#4e6d92;padding:12px 18px 5px;font-weight:700}
+  .nav-item{padding:9px 16px;cursor:pointer;display:flex;align-items:center;gap:11px;font-size:12.8px;border-left:3px solid transparent}
+  .nav-item svg{flex-shrink:0;opacity:.8}
+  .nav-item:hover{background:var(--navy-3);color:#fff}
+  .nav-item.active{background:var(--navy-3);color:#fff;border-left-color:var(--cyan)}
+  .nav-item.active svg{opacity:1}
+  .nav-item .cnt{margin-left:auto;background:#1d3a63;color:#9fc0e4;font-size:10px;padding:1px 7px;border-radius:8px;font-weight:600}
+  .nav-foot{margin-top:auto;padding:12px 16px;font-size:10.5px;color:#4e6d92;line-height:1.55;border-top:1px solid #16304f}
+  main{flex:1;overflow-y:auto;padding:0;position:relative}
+  .mainpad{padding:18px 22px 30px}
+  .crumb{background:#fff;border-bottom:1px solid var(--border);padding:10px 22px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--faint);position:sticky;top:0;z-index:5}
+  .crumb b{color:var(--text);font-weight:600;font-size:13px}
+  .crumb .sep{color:#c7d2e0}
+  .crumb .right{margin-left:auto;display:flex;gap:14px;align-items:center;color:var(--faint)}
+  .livechip{display:flex;align-items:center;gap:5px;color:var(--green);font-weight:600;font-size:11px}
+  .livechip i{width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  /* ============ LAB DRAWER ============ */
+  .labdrawer{width:312px;background:var(--card);border-left:1px solid var(--border);flex-shrink:0;display:flex;flex-direction:column;overflow:hidden}
+  .lab-head{padding:14px 16px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#f8fafd,#fff)}
+  .lab-head h2{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .lab-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .progressbar{height:6px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden}
+  .progressbar div{height:100%;background:linear-gradient(90deg,var(--cyan),#00a9d4);border-radius:3px;transition:width .5s}
+  .lab-list{overflow-y:auto;flex:1;padding:4px 0}
+  .lab{border-bottom:1px solid var(--border-2)}
+  .lab-title{padding:11px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600}
+  .lab-title:hover{background:#f7f9fc}
+  .lab-status{width:19px;height:19px;border-radius:50%;border:2px solid #c3cfdd;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;transition:all .3s}
+  .lab.done .lab-status{background:var(--green);border-color:var(--green)}
+  .lab-num{color:var(--faint);font-weight:500;font-size:11px}
+  .lab-body{display:none;padding:0 16px 13px 45px;font-size:12px;color:var(--muted);line-height:1.55}
+  .lab.open .lab-body{display:block}
+  .lab-body .why{background:#eef6ff;border-left:3px solid var(--blue);padding:7px 10px;margin:7px 0;color:#2a4a6b}
+  .lab-body ol{margin:5px 0 0 15px}
+  .lab-body li{margin-bottom:3px}
+  .lab-body .hint{color:var(--faint);font-style:italic;margin-top:5px}
+  /* ============ CONTENT ============ */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;position:relative;overflow:hidden}
+  .kpi .n{font-size:23px;font-weight:650;color:var(--navy);line-height:1.1}
+  .kpi .l{font-size:11px;color:var(--muted);margin-top:3px}
+  .kpi .trend{font-size:10.5px;font-weight:600;margin-top:4px}
+  .kpi .up{color:var(--green)} .kpi .dn{color:var(--red)}
+  .kpi svg.spark{position:absolute;right:8px;bottom:8px;opacity:.9}
+  .grid{display:grid;gap:12px;margin-bottom:14px}
+  .g-arch{grid-template-columns:1fr}
+  .g-3{grid-template-columns:1.1fr 1fr 1.2fr}
+  @media(max-width:1500px){.g-3{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .card-h{padding:11px 15px;border-bottom:1px solid var(--border-2);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card-h .r{margin-left:auto;font-size:11px;color:var(--faint);font-weight:400}
+  .card-b{padding:14px 15px}
+  h1.page{font-size:17px;font-weight:600;margin-bottom:3px}
+  .page-sub{color:var(--muted);font-size:12px;margin-bottom:14px;max-width:760px}
+  .toolbar{display:flex;gap:9px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+  .toolbar input[type=search]{flex:1;min-width:180px;max-width:300px;padding:7px 11px;border:1px solid var(--border);border-radius:5px;font-size:12.5px;background:#fff}
+  .chip{padding:5px 12px;border:1px solid var(--border);border-radius:14px;font-size:11.5px;cursor:pointer;background:#fff;color:var(--muted);font-weight:500;user-select:none}
+  .chip:hover{border-color:var(--blue);color:var(--blue)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn{background:var(--blue);color:#fff;border:none;padding:7px 15px;border-radius:5px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:var(--blue-d)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:#fff;color:var(--blue);border:1px solid #b9d4ef}
+  .btn.ghost:hover{background:#eef6ff}
+  .btn.sm{padding:4px 9px;font-size:11.5px;font-weight:500}
+  .btn.danger{background:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{background:#f7f9fc;text-align:left;padding:8px 13px;font-weight:600;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+  td{padding:9px 13px;border-bottom:1px solid var(--border-2);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr{cursor:default}
+  tbody tr:hover{background:#f7fafd}
+  tbody tr.click{cursor:pointer}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+  .b-green{background:var(--green-bg);color:var(--green)} .b-amber{background:var(--amber-bg);color:var(--amber)}
+  .b-red{background:var(--red-bg);color:var(--red)} .b-gray{background:#edf1f6;color:var(--muted)}
+  .b-blue{background:#e3effc;color:var(--blue-d)} .b-purple{background:var(--purple-bg);color:var(--purple)}
+  .sdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .sdot.g{background:var(--green)} .sdot.a{background:var(--amber)} .sdot.r{background:var(--red)}
+  .empty{padding:32px;text-align:center;color:var(--faint);font-size:12.5px}
+  .mono{font-family:Consolas,Menlo,monospace;font-size:12px}
+  .rowactions{display:flex;gap:5px;flex-wrap:wrap}
+  .plat{display:flex;align-items:center;gap:8px}
+  .plat .pi{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pi.win{background:#e3effc;color:#0b62ab} .pi.nix{background:#fdf3df;color:#9a6608}
+  .pi.db{background:#fbeae7;color:#b53a24} .pi.net{background:#efeafb;color:#6d4fc4}
+  .pi.cld{background:#e2f3ea;color:#1e8e5a}
+  .safecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .safecard{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;cursor:default;transition:box-shadow .15s,border-color .15s}
+  .safecard:hover{border-color:#bcd2ec;box-shadow:0 3px 12px rgba(20,50,90,.08)}
+  .safecard h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .safecard p{font-size:11.5px;color:var(--muted);line-height:1.45;min-height:32px}
+  .safecard .meta{display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-2);font-size:11px;color:var(--faint)}
+  .safecard .meta b{color:var(--text);font-weight:600}
+  .tierpill{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:8px}
+  .tier0{background:#fbeae7;color:#b53a24}.tier1{background:#fdf3df;color:#9a6608}.tier2{background:#e3effc;color:#0b62ab}.tiers{background:#edf1f6;color:var(--muted)}
+  /* ============ DRAWER ============ */
+  .drawer{position:absolute;top:0;right:0;bottom:0;width:400px;max-width:92%;background:#fff;border-left:1px solid var(--border);box-shadow:-8px 0 24px rgba(8,26,48,.12);transform:translateX(105%);transition:transform .25s;z-index:15;display:flex;flex-direction:column}
+  .drawer.show{transform:none}
+  .drawer-h{padding:14px 18px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#f8fafd,#fff)}
+  .drawer-h .x{float:right;cursor:pointer;color:var(--faint);font-size:17px}
+  .drawer-h h3{font-size:14px;font-weight:600;font-family:Consolas,monospace}
+  .drawer-h .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .drawer-acts{display:flex;gap:7px;padding:11px 18px;border-bottom:1px solid var(--border-2);flex-wrap:wrap}
+  .drawer-b{flex:1;overflow-y:auto;padding:14px 18px}
+  .dfield{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border-2);font-size:12.5px}
+  .dfield .k{color:var(--muted)} .dfield .v{font-weight:500;text-align:right}
+  .dsec{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--faint);margin:16px 0 4px}
+  .actline{padding:7px 0;border-bottom:1px solid var(--border-2);font-size:12px}
+  .actline .t{color:var(--faint);font-size:10.5px}
+  /* ============ MODAL ============ */
+  .overlay{position:fixed;inset:0;background:rgba(8,26,48,.55);display:none;align-items:center;justify-content:center;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:8px;width:520px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modal.wide{width:640px}
+  .modal-h{padding:14px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .modal-h .x{cursor:pointer;color:var(--faint);font-size:18px;line-height:1}
+  .modal-b{padding:16px 20px}
+  .modal-f{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:12.5px;font-family:inherit}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #b9d4ef;border-color:var(--blue)}
+  .field .help{font-size:11px;color:var(--faint);margin-top:3px}
+  .field .err{font-size:11px;color:var(--red);margin-top:3px;display:none}
+  .reveal{background:#0e2238;color:#7ef0e4;font-family:Consolas,monospace;padding:11px 13px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;letter-spacing:1px}
+  .recbanner{background:linear-gradient(90deg,#c43d2c,#a3301f);color:#fff;font-size:11.5px;padding:6px 12px;display:flex;align-items:center;gap:8px;border-radius:5px 5px 0 0}
+  .recdot{width:8px;height:8px;background:#fff;border-radius:50%;animation:pulse 1.2s infinite}
+  .term{background:#0b1624;color:#c8e0d8;font-family:Consolas,monospace;font-size:12px;padding:13px;height:210px;overflow-y:auto;border-radius:0 0 5px 5px;line-height:1.65}
+  .term .p{color:#6fd3c7}
+  .term .cursor{display:inline-block;width:7px;height:12px;background:#6fd3c7;animation:pulse 1s infinite;vertical-align:middle}
+  .playbar{display:flex;align-items:center;gap:10px;background:#122036;padding:8px 13px;color:#9db4cc;font-size:11px}
+  .playbar .track{flex:1;height:5px;background:#23385a;border-radius:3px;overflow:hidden}
+  .playbar .fill{height:100%;background:var(--cyan);width:0%;transition:width .3s linear}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:6px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  .toast.show{opacity:1}
+  .toast .ok{color:var(--cyan);font-weight:700;margin-right:6px}
+  .legend{display:flex;flex-direction:column;gap:7px;font-size:11.5px}
+  .legend .li{display:flex;align-items:center;gap:8px}
+  .legend .sw{width:10px;height:10px;border-radius:3px}
+  .legend .n{margin-left:auto;font-weight:600}
+  .evrow{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--border-2);align-items:flex-start}
+  .evrow:last-child{border-bottom:none}
+  .evrow .t{font-size:12px;font-weight:600}
+  .evrow .d{font-size:11px;color:var(--muted);margin-top:1px}
+  .evrow .when{margin-left:auto;font-size:10.5px;color:var(--faint);white-space:nowrap}
+  .feeditem{display:flex;gap:10px;padding:7px 0;font-size:12px;border-bottom:1px solid var(--border-2)}
+  .feeditem:last-child{border-bottom:none}
+  .feeditem .ic{width:24px;height:24px;border-radius:6px;background:#eef3fa;color:var(--blue-d);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .feeditem .when{margin-left:auto;color:var(--faint);font-size:10.5px;white-space:nowrap}
+  @media(max-width:1180px){.labdrawer{display:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2 3 6v6c0 5.2 3.8 9.4 9 10 5.2-.6 9-4.8 9-10V6l-9-4z" fill="#00c4b3"/><path d="M12 4.3 5 7.4v4.6c0 4 2.9 7.3 7 7.9 4.1-.6 7-3.9 7-7.9V7.4l-7-3.1z" fill="#081a30"/><path d="m9 12 2.2 2.2L15.5 9.7" stroke="#00c4b3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    CYBERARK<span class="sub">Privileged Access Manager · v14.2</span>
+  </div>
+  <span class="sandbox-pill">TRAINING SANDBOX</span>
+  <div class="gsearch">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fa6bd" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="gsearch" placeholder="Search accounts, safes, sessions…  (Enter)">
+  </div>
+  <div class="spacer"></div>
+  <div class="tb-ic" onclick="toggleNotif(event)" title="Security alerts">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    <span class="dot" id="notifcount">4</span>
+  </div>
+  <div class="tb-ic" title="Help">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+  </div>
+  <div class="userchip"><div class="avatar">DB</div><div>Denise Banks<small>d.banks · Vault: SANDBOX-VAULT-01</small></div></div>
+  <div class="notifpanel" id="notifpanel"><h4>Security alerts — Privileged Threat Analytics</h4><div id="notifbody"></div></div>
+</div>
+
+<div class="shell">
+  <nav class="sidenav" id="sidenav"></nav>
+  <main id="mainwrap">
+    <div class="crumb" id="crumb"></div>
+    <div class="mainpad" id="main"></div>
+    <div class="drawer" id="drawer"></div>
+  </main>
+  <aside class="labdrawer">
+    <div class="lab-head">
+      <h2><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0072ce" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Guided labs</h2>
+      <p id="labprog">0 of 7 complete</p>
+      <div class="progressbar"><div id="labbar" style="width:0%"></div></div>
+    </div>
+    <div class="lab-list" id="lablist"></div>
+  </aside>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function now(){return new Date().toISOString().replace('T',' ').slice(0,19);}
+function today(){return new Date().toISOString().slice(0,10);}
+function daysAgo(n){const d=new Date(Date.now()-n*864e5);return d.toISOString().slice(0,10);}
+function genPw(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#%^*';let p='';for(let i=0;i<18;i++)p+=c[Math.floor(Math.random()*c.length)];return p;}
+function ago(dstr){const d=Math.round((Date.now()-new Date(dstr))/864e5);return d<=0?'today':d===1?'yesterday':d+' d ago';}
+
+/* ================= ICONS ================= */
+const IC={
+ dash:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ key:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6M15 7l3 3M12 10l2 2"/></svg>',
+ safe:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5.5v5.6c0 4.5 3.4 8.2 8 8.9 4.6-.7 8-4.4 8-8.9V5.5L12 2z"/><path d="m9 11.5 2 2 4-4.5"/></svg>',
+ gear:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+ mon:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 11l2.5-3 2.5 3 2.5-4 2.5 4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ alert:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m10.3 3.9-8.5 14.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+ rep:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-5"/></svg>',
+ win:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.6 4.2 21 3v8.5h-9.4zM3 12.6h7.5v7.1L3 18.6zM11.6 12.6H21V21l-9.4-1.3z"/></svg>',
+ nix:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 7 5 5-5 5M12 17h7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ db:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+ net:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m0 0-7 4m7-4 7 4"/></svg>',
+ cld:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9A7 7 0 0 0 4.3 12 4 4 0 0 0 6 19.9z"/></svg>',
+ user:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+};
+const PTYPE={Windows:{cls:'win',ic:IC.win},'*NIX':{cls:'nix',ic:IC.nix},Database:{cls:'db',ic:IC.db},Network:{cls:'net',ic:IC.net},Cloud:{cls:'cld',ic:IC.cld}};
+
+/* ================= STATE ================= */
+const S={
+ view:'dashboard',visited:new Set(['dashboard']),
+ platforms:[
+  {id:'WinDomain',name:'Windows Domain Accounts',type:'Windows',rotationDays:30,oneTime:false},
+  {id:'WinServerLocal',name:'Windows Server Local Accounts',type:'Windows',rotationDays:90,oneTime:false},
+  {id:'UnixSSH',name:'Unix via SSH',type:'*NIX',rotationDays:60,oneTime:false},
+  {id:'OracleDB',name:'Oracle Database',type:'Database',rotationDays:45,oneTime:false},
+  {id:'CiscoIOS',name:'Cisco IOS (SSH)',type:'Network',rotationDays:60,oneTime:false},
+  {id:'AWSAccess',name:'AWS IAM Access Keys',type:'Cloud',rotationDays:30,oneTime:true},
+ ],
+ safes:[
+  {name:'WIN-Tier0-DomainAdmins',desc:'Domain administrator accounts — CORP.LOCAL forest. Owner: AD platform team.',cpm:'PasswordManager',tier:'Tier0',members:4,system:false,seeded:true},
+  {name:'WIN-Tier1-ServerLocal',desc:'Built-in local administrators for Tier-1 member servers.',cpm:'PasswordManager',tier:'Tier1',members:9,system:false,seeded:true},
+  {name:'UNIX-Prod-Root',desc:'Root accounts for the production Linux estate. Owner: Unix engineering.',cpm:'PasswordManager',tier:'Tier1',members:6,system:false,seeded:true},
+  {name:'DB-Tier1-OracleSYS',desc:'SYS/SYSTEM for Oracle production databases. Owner: DBA team.',cpm:'PasswordManager',tier:'Tier1',members:5,system:false,seeded:true},
+  {name:'NET-Tier1-CoreSwitches',desc:'Enable accounts for core network switches and routers.',cpm:'PasswordManager',tier:'Tier1',members:3,system:false,seeded:true},
+  {name:'CLD-Tier0-AWSBreakGlass',desc:'AWS break-glass credentials — emergency use, dual control.',cpm:'PasswordManager',tier:'Tier0',members:2,system:false,seeded:true},
+  {name:'VaultInternal',desc:'Internal vault objects.',cpm:'—',tier:'SYS',members:0,system:true,seeded:true},
+  {name:'PSMRecordings',desc:'Privileged session recordings.',cpm:'—',tier:'SYS',members:0,system:true,seeded:true},
+ ],
+ accounts:[],sessions:[],audit:[],events:[],
+ labs:{1:false,2:false,3:false,4:false,5:false,6:false,7:false},
+ exported:false,retrievedWithReason:false,rotatedByUser:false,
+ nextId:1,acctFilter:'All',notifOpen:false,
+ spark:[4,6,3,8,5,9,7,11,6,8,12,9,14,10],
+};
+(function seed(){
+ const A=(user,address,platform,safe,rot,status)=>S.accounts.push({id:S.nextId++,user,address,platform,safe,status:status||'Managed',lastRotated:rot,pw:genPw(),seeded:true});
+ A('corp\\da-jsmith','dc01.corp.local','WinDomain','WIN-Tier0-DomainAdmins',daysAgo(6));
+ A('corp\\da-backup','dc02.corp.local','WinDomain','WIN-Tier0-DomainAdmins',daysAgo(12));
+ A('corp\\krbtgt','corp.local','WinDomain','WIN-Tier0-DomainAdmins',daysAgo(41),'Rotation overdue');
+ A('administrator','app01.corp.local','WinServerLocal','WIN-Tier1-ServerLocal',daysAgo(21));
+ A('administrator','app02.corp.local','WinServerLocal','WIN-Tier1-ServerLocal',daysAgo(35));
+ A('administrator','fs01.corp.local','WinServerLocal','WIN-Tier1-ServerLocal',daysAgo(97),'Rotation overdue');
+ A('root','prd-web-01.corp.local','UnixSSH','UNIX-Prod-Root',daysAgo(9));
+ A('root','prd-web-02.corp.local','UnixSSH','UNIX-Prod-Root',daysAgo(9));
+ A('root','prd-db-01.corp.local','UnixSSH','UNIX-Prod-Root',daysAgo(30));
+ A('root','prd-app-03.corp.local','UnixSSH','UNIX-Prod-Root',daysAgo(58),'Verification failed');
+ A('SYS','ora-prd-01:1521/PRDDB','OracleDB','DB-Tier1-OracleSYS',daysAgo(14));
+ A('SYSTEM','ora-prd-01:1521/PRDDB','OracleDB','DB-Tier1-OracleSYS',daysAgo(14));
+ A('SYS','ora-prd-02:1521/FINDB','OracleDB','DB-Tier1-OracleSYS',daysAgo(44));
+ A('enable','core-sw-01.corp.local','CiscoIOS','NET-Tier1-CoreSwitches',daysAgo(18));
+ A('enable','core-sw-02.corp.local','CiscoIOS','NET-Tier1-CoreSwitches',daysAgo(18));
+ A('breakglass-admin','aws-account-prod','AWSAccess','CLD-Tier0-AWSBreakGlass',daysAgo(2));
+ const sess=(id,user,addr,dayoff,dur)=>S.sessions.push({id,user,address:addr,start:daysAgo(dayoff)+' '+(9+dayoff%8)+':'+(10+dayoff*7%49)+':03',ended:true,dur,by:'j.moreau'});
+ sess('PSM-0996','root','prd-web-01.corp.local',2,'14:22');
+ sess('PSM-0997','administrator','app01.corp.local',1,'03:41');
+ sess('PSM-0998','SYS','ora-prd-01:1521/PRDDB',1,'27:05');
+ S.events=[
+  {risk:92,t:'Suspected credential theft',d:'Hash of corp\\da-jsmith used from 10.20.7.44 — no matching vault retrieval',when:'09:41 today',sev:'r'},
+  {risk:74,t:'Vault bypass suspected',d:'Interactive root logon on prd-web-03 with no PSM session in window',when:'07:12 today',sev:'r'},
+  {risk:58,t:'Retrieval outside business hours',d:'corp\\da-backup retrieved at 02:37 by t.nguyen (reason: CHG-8841)',when:'yesterday',sev:'a'},
+  {risk:45,t:'Unusual session duration',d:'PSM-0998 (SYS@ora-prd-01) ran 27m — 4x this user\u2019s baseline',when:'yesterday',sev:'a'},
+ ];
+ S.audit=[
+  {t:daysAgo(1)+' 16:44:10',user:'j.moreau',action:'PSM session ended',target:'SYS@ora-prd-01:1521/PRDDB',details:'Recording stored (27:05)'},
+  {t:daysAgo(1)+' 14:02:51',user:'t.nguyen',action:'Password retrieved',target:'corp\\da-backup@dc02.corp.local',details:'Reason: CHG-8841 — DC patching'},
+  {t:daysAgo(1)+' 09:15:22',user:'CPM',action:'Password changed by CPM',target:'root@prd-web-01.corp.local',details:'Scheduled rotation successful'},
+  {t:daysAgo(2)+' 11:38:07',user:'CPM',action:'Verification failed',target:'root@prd-app-03.corp.local',details:'Password mismatch — reconcile recommended'},
+ ];
+})();
+
+function audit(action,target,details){
+ S.audit.unshift({t:now(),user:'d.banks',action,target,details:details||''});
+ S.spark[S.spark.length-1]++;
+ checkLabs();
+ if(S.view==='reports'||S.view==='dashboard')render();
+}
+function toast(msg){const t=document.getElementById('toast');t.innerHTML='<span class="ok">&#10003;</span>'+msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ================= CHART BUILDERS (inline SVG) ================= */
+function donut(data,size,thick){ // data:[{label,value,color}]
+ const total=data.reduce((a,b)=>a+b.value,0)||1,r=(size-thick)/2,C=2*Math.PI*r;
+ let off=0,segs='';
+ data.forEach(d=>{const len=d.value/total*C;
+  segs+='<circle r="'+r+'" cx="'+size/2+'" cy="'+size/2+'" fill="none" stroke="'+d.color+'" stroke-width="'+thick+'" stroke-dasharray="'+(len-1.5)+' '+(C-len+1.5)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+size/2+' '+size/2+')"/>';
+  off+=len;});
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+segs+
+  '<text x="50%" y="47%" text-anchor="middle" font-size="21" font-weight="650" fill="#1c2b3a">'+total+'</text>'+
+  '<text x="50%" y="61%" text-anchor="middle" font-size="9.5" fill="#93a3b5">ACCOUNTS</text></svg>';
+}
+function gauge(pct,size){ // semicircular compliance gauge
+ const r=(size-16)/2,cx=size/2,cy=size/2+r/2.4,C=Math.PI*r;
+ const col=pct>=90?'#1e8e5a':pct>=70?'#b97a0b':'#c43d2c';
+ return '<svg width="'+size+'" height="'+(size*0.68)+'" viewBox="0 0 '+size+' '+(size*0.68)+'">'+
+  '<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="#e6ebf3" stroke-width="13" stroke-linecap="round"/>'+
+  '<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="'+col+'" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+(pct/100*C)+' '+C+'"/>'+
+  '<text x="'+cx+'" y="'+(cy-9)+'" text-anchor="middle" font-size="24" font-weight="650" fill="#1c2b3a">'+pct+'%</text>'+
+  '<text x="'+cx+'" y="'+(cy+7)+'" text-anchor="middle" font-size="9.5" fill="#93a3b5">WITHIN POLICY</text></svg>';
+}
+function spark(points,w,h,color){
+ const max=Math.max(...points),min=Math.min(...points);
+ const pts=points.map((p,i)=>[(i/(points.length-1))*w, h-3-((p-min)/(max-min||1))*(h-8)]);
+ const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ return '<svg class="spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+
+  '<polygon points="0,'+h+' '+line+' '+w+','+h+'" fill="'+color+'18"/>'+
+  '<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round"/>'+
+  '<circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="2.4" fill="'+color+'"/></svg>';
+}
+function riskColor(r){return r>=80?'#c43d2c':r>=55?'#d9822b':'#b97a0b';}
+
+/* Animated architecture diagram */
+function archSvg(){
+ const box=(x,y,w,h,title,sub,fill,stroke,tcol,scol)=>
+  '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1"/>'+
+  '<text x="'+(x+w/2)+'" y="'+(y+h/2-6)+'" text-anchor="middle" font-size="12.5" font-weight="650" fill="'+tcol+'">'+title+'</text>'+
+  '<text x="'+(x+w/2)+'" y="'+(y+h/2+11)+'" text-anchor="middle" font-size="9.5" fill="'+scol+'">'+sub+'</text></g>';
+ const flow=(path,color,dur,delay)=>
+  '<path d="'+path+'" fill="none" stroke="#c9d6e6" stroke-width="1.3"/>'+
+  '<circle r="3" fill="'+color+'"><animateMotion dur="'+dur+'s" begin="'+(delay||0)+'s" repeatCount="indefinite" path="'+path+'"/></circle>';
+ return '<svg width="100%" viewBox="0 0 860 240" style="display:block">'+
+  /* user */
+  '<g><circle cx="70" cy="120" r="24" fill="#eef3fa" stroke="#c9d9ec"/><g transform="translate(58,108)" stroke="#0b62ab" fill="none" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></g>'+
+  '<text x="70" y="164" text-anchor="middle" font-size="10.5" fill="#5b6b7d">Users &amp; admins</text></g>'+
+  /* PVWA */
+  box(160,90,130,60,'PVWA','web console + REST API','#e3effc','#b9d4ef','#0b477e','#5b81a8')+
+  /* Vault */
+  '<g><rect x="365" y="72" width="150" height="96" rx="12" fill="#081a30" stroke="#00c4b3" stroke-width="1.4"/>'+
+  '<path d="M440 90 428 95v7c0 6.5 4.8 11.8 12 12.7 7.2-.9 12-6.2 12-12.7v-7l-12-5z" fill="none" stroke="#00c4b3" stroke-width="1.6" transform="translate(-11,0)"/>'+
+  '<text x="440" y="138" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">Vault (EPV)</text>'+
+  '<text x="440" y="154" text-anchor="middle" font-size="9.5" fill="#7d97b5">encrypted · isolated · TCP 1858</text></g>'+
+  /* CPM + PSM */
+  box(590,34,130,56,'CPM','rotate · verify · reconcile','#fdf3df','#ecd9a8','#7d5406','#a98a3f')+
+  box(590,150,130,56,'PSM','isolate · inject · record','#efeafb','#d4c8f0','#4d359c','#8674bd')+
+  /* Targets */
+  '<g><rect x="780" y="60" width="66" height="120" rx="9" fill="#f2f5f9" stroke="#d5dde8"/>'+
+  '<g transform="translate(797,76)" fill="none" stroke="#5b6b7d" stroke-width="1.6"><rect x="0" y="0" width="32" height="9" rx="2"/><rect x="0" y="14" width="32" height="9" rx="2"/><rect x="0" y="28" width="32" height="9" rx="2"/><circle cx="5" cy="4.5" r="1.2" fill="#1e8e5a" stroke="none"/><circle cx="5" cy="18.5" r="1.2" fill="#1e8e5a" stroke="none"/><circle cx="5" cy="32.5" r="1.2" fill="#b97a0b" stroke="none"/></g>'+
+  '<text x="813" y="136" text-anchor="middle" font-size="10" fill="#5b6b7d">Targets</text>'+
+  '<text x="813" y="150" text-anchor="middle" font-size="8.5" fill="#93a3b5">Win · *nix · DB</text>'+
+  '<text x="813" y="162" text-anchor="middle" font-size="8.5" fill="#93a3b5">net · cloud</text></g>'+
+  /* flows */
+  flow('M 96 120 H 158','#0072ce',2.4)+
+  flow('M 290 120 H 363','#0072ce',2.4,0.9)+
+  flow('M 515 100 C 545 90 560 74 588 66','#b97a0b',2.8,0.3)+
+  flow('M 720 62 C 752 66 766 84 778 96','#b97a0b',2.6,1.1)+
+  flow('M 515 140 C 545 150 560 166 588 174','#6d4fc4',2.8,0.6)+
+  flow('M 720 178 C 752 174 766 156 778 144','#6d4fc4',2.6,1.4)+
+  '<text x="326" y="110" text-anchor="middle" font-size="9" fill="#93a3b5">TCP 1858</text>'+
+  '<text x="548" y="58" text-anchor="middle" font-size="9" fill="#a98a3f">password mgmt</text>'+
+  '<text x="548" y="196" text-anchor="middle" font-size="9" fill="#8674bd">RDP / SSH brokered</text>'+
+  '</svg>';
+}
+
+/* ================= LABS ================= */
+const LABS=[
+ {n:1,title:'Get oriented in PVWA',why:'PVWA is the console you will use every day as a CyberArk admin. Knowing where things live is step one in any interview walkthrough.',steps:['Open the Safes view from the left navigation','Open the Accounts view','Open the Platforms view'],hint:'Completes automatically once all three views are visited.'},
+ {n:2,title:'Create your first safe',why:'Safes are the core access-control boundary. Real projects live or die on safe design and naming conventions.',steps:['Safes → Create safe','Convention: PLATFORM-TIER-PURPOSE, e.g. WIN-Tier1-SQLAdmins','Meaningful description + assign the CPM'],hint:'A description is required — undocumented safes are an audit finding.'},
+ {n:3,title:'Onboard a privileged account',why:'Bringing unmanaged credentials under vault control is the bread-and-butter task of a PAM engineer.',steps:['Accounts → Onboard account','Store it in the safe you created in Lab 2','Pick a platform — it decides how CPM manages the credential'],hint:'Address + username + platform + safe: the four essentials.'},
+ {n:4,title:'Retrieve a credential with a reason',why:'Retrieval is a privileged act. CyberArk forces accountability: who, what, when, why — all logged.',steps:['Open any account → Show password','Enter a business reason (e.g. "INC-1042 emergency patch")','Find the audit event under Reports & Audit'],hint:'Production policies can also require dual-control approval.'},
+ {n:5,title:'Rotate a credential with CPM',why:'Automated rotation is CyberArk\u2019s superpower: after exposure, the old password is worthless within seconds.',steps:['On any account → Rotate now (CPM)','Watch status: Change pending → Managed','Compare Last rotated before and after'],hint:'Try it on krbtgt or fs01 — both are flagged overdue.'},
+ {n:6,title:'Launch an isolated PSM session',why:'Users connect through CyberArk, never directly. Credentials are injected server-side; every keystroke recorded.',steps:['On any account → Connect (PSM)','Observe the recording banner','End the session, then play the recording in Session Monitoring'],hint:'The user never sees the password. That is the whole idea.'},
+ {n:7,title:'Review and export the audit trail',why:'Auditors and incident responders rely on the vault\u2019s tamper-evident log. Producing evidence fast is a hireable skill.',steps:['Reports & Audit → review your events','Export CSV to produce an evidence file'],hint:'Attach the CSV as evidence in your GitHub lab writeups.'}
+];
+function checkLabs(){
+ const L=S.labs;
+ if(!L[1]&&['safes','accounts','platforms'].every(v=>S.visited.has(v))){L[1]=true;labToast(1);}
+ if(!L[2]&&S.safes.some(s=>!s.seeded)){L[2]=true;labToast(2);}
+ if(!L[3]&&S.accounts.some(a=>!a.seeded&&S.safes.some(s=>!s.seeded&&s.name===a.safe))){L[3]=true;labToast(3);}
+ if(!L[4]&&S.retrievedWithReason){L[4]=true;labToast(4);}
+ if(!L[5]&&S.rotatedByUser){L[5]=true;labToast(5);}
+ if(!L[6]&&S.sessions.some(x=>x.ended&&x.by==='d.banks')){L[6]=true;labToast(6);}
+ if(!L[7]&&S.exported){L[7]=true;labToast(7);}
+ renderLabs();
+}
+function labToast(n){setTimeout(()=>toast('Lab '+n+' complete — '+LABS[n-1].title),150);}
+function renderLabs(){
+ const done=Object.values(S.labs).filter(Boolean).length;
+ document.getElementById('labprog').textContent=done+' of 7 complete';
+ document.getElementById('labbar').style.width=(done/7*100)+'%';
+ document.getElementById('lablist').innerHTML=LABS.map(l=>
+  '<div class="lab '+(S.labs[l.n]?'done':'')+' '+(l._open?'open':'')+'">'+
+   '<div class="lab-title" onclick="toggleLab('+l.n+')"><span class="lab-status">'+(S.labs[l.n]?'&#10003;':'')+'</span>'+
+   '<span><span class="lab-num">Lab '+l.n+' · </span>'+l.title+'</span></div>'+
+   '<div class="lab-body"><div class="why"><strong>Why it matters:</strong> '+l.why+'</div>'+
+   '<ol>'+l.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="hint">'+l.hint+'</div></div></div>').join('');
+}
+function toggleLab(n){LABS[n-1]._open=!LABS[n-1]._open;renderLabs();}
+
+/* ================= NAV & RENDER ================= */
+const NAV=[
+ {sec:'CORE'},
+ {v:'dashboard',t:'Dashboard',ic:IC.dash},
+ {v:'accounts',t:'Accounts',ic:IC.key,cnt:()=>S.accounts.length},
+ {v:'safes',t:'Safes',ic:IC.safe,cnt:()=>S.safes.filter(s=>!s.system).length},
+ {v:'platforms',t:'Platforms',ic:IC.gear},
+ {sec:'MONITORING'},
+ {v:'monitoring',t:'Sessions',ic:IC.mon,cnt:()=>S.sessions.length},
+ {v:'events',t:'Security Events',ic:IC.alert,cnt:()=>S.events.length},
+ {v:'reports',t:'Reports & Audit',ic:IC.rep},
+];
+const TITLES={dashboard:'Dashboard',accounts:'Accounts',safes:'Safes',platforms:'Platforms',monitoring:'Session Monitoring',events:'Security Events',reports:'Reports & Audit'};
+function renderNav(){
+ document.getElementById('sidenav').innerHTML=NAV.map(n=>n.sec
+  ?'<div class="nav-sec">'+n.sec+'</div>'
+  :'<div class="nav-item '+(S.view===n.v?'active':'')+'" onclick="go(\''+n.v+'\')">'+n.ic+n.t+(n.cnt?'<span class="cnt">'+n.cnt()+'</span>':'')+'</div>').join('')+
+  '<div class="nav-foot">Simulated environment — no real systems are contacted. State resets on refresh.<div style="margin-top:8px;padding-top:8px;border-top:1px solid #16304f;color:#6f8db4">Built by <b style="color:#9fc0e4">Denise Banks</b></div></div>';
+}
+function go(v){S.view=v;S.visited.add(v);closeDrawer();checkLabs();render();}
+function render(){
+ renderNav();
+ document.getElementById('crumb').innerHTML='SANDBOX-VAULT-01 <span class="sep">/</span> <b>'+TITLES[S.view]+'</b>'+
+  '<span class="right"><span class="livechip"><i></i>All components online</span><span>Last refresh '+now().slice(11)+' UTC</span></span>';
+ document.getElementById('main').innerHTML=({dashboard,accounts,safes,platforms,monitoring,events,reports})[S.view]();
+}
+
+/* ================= VIEWS ================= */
+function compliancePct(){
+ const ok=S.accounts.filter(a=>{const p=S.platforms.find(x=>x.id===a.platform);return (Date.now()-new Date(a.lastRotated))/864e5<=p.rotationDays;}).length;
+ return Math.round(ok/(S.accounts.length||1)*100);
+}
+function dashboard(){
+ const byType={};S.accounts.forEach(a=>{const t=S.platforms.find(p=>p.id===a.platform).type;byType[t]=(byType[t]||0)+1;});
+ const colors={Windows:'#0072ce','*NIX':'#b97a0b',Database:'#c43d2c',Network:'#6d4fc4',Cloud:'#1e8e5a'};
+ const ddata=Object.entries(byType).map(([label,value])=>({label,value,color:colors[label]}));
+ const overdue=S.accounts.filter(a=>a.status==='Rotation overdue').length;
+ const failed=S.accounts.filter(a=>a.status==='Verification failed').length;
+ return '<div class="kpis">'+
+  '<div class="kpi"><div class="n">'+S.accounts.length+'</div><div class="l">Managed accounts</div><div class="trend up">▲ 3 this week</div>'+spark(S.spark,74,30,'#0072ce')+'</div>'+
+  '<div class="kpi"><div class="n">'+S.safes.filter(s=>!s.system).length+'</div><div class="l">Safes</div><div class="trend" style="color:var(--faint)">2 Tier-0</div></div>'+
+  '<div class="kpi"><div class="n">'+compliancePct()+'%</div><div class="l">Rotation compliance</div><div class="trend '+(overdue?'dn':'up')+'">'+(overdue?'▼ '+overdue+' overdue':'▲ on target')+'</div></div>'+
+  '<div class="kpi"><div class="n">'+S.sessions.length+'</div><div class="l">Sessions (30 d)</div><div class="trend up">▲ 12% vs prior</div></div>'+
+  '<div class="kpi"><div class="n" style="color:'+(S.events.some(e=>e.risk>=80)?'var(--red)':'var(--navy)')+'">'+S.events.length+'</div><div class="l">Open security events</div><div class="trend dn">1 critical</div></div>'+
+ '</div>'+
+ '<div class="grid g-arch"><div class="card"><div class="card-h">Platform architecture <span class="r">live component flow</span></div><div class="card-b" style="padding:8px 14px 4px">'+archSvg()+'</div></div></div>'+
+ '<div class="grid g-3">'+
+  '<div class="card"><div class="card-h">Accounts by platform type</div><div class="card-b" style="display:flex;gap:18px;align-items:center">'+donut(ddata,130,16)+
+   '<div class="legend" style="flex:1">'+ddata.map(d=>'<div class="li"><span class="sw" style="background:'+d.color+'"></span>'+d.label+'<span class="n">'+d.value+'</span></div>').join('')+'</div></div></div>'+
+  '<div class="card"><div class="card-h">Rotation compliance</div><div class="card-b" style="text-align:center">'+gauge(compliancePct(),170)+
+   '<div style="font-size:11px;color:var(--muted);margin-top:6px">'+overdue+' overdue · '+failed+' verification failure'+(failed===1?'':'s')+'</div></div></div>'+
+  '<div class="card"><div class="card-h">Security events <span class="r"><a href="#" onclick="go(\'events\');return false" style="color:var(--blue)">view all</a></span></div><div class="card-b" style="padding-top:6px">'+
+   S.events.slice(0,3).map(e=>'<div class="evrow"><div class="risk" style="background:'+riskColor(e.risk)+'">'+e.risk+'</div><div><div class="t">'+esc(e.t)+'</div><div class="d">'+esc(e.d)+'</div></div><div class="when">'+e.when+'</div></div>').join('')+'</div></div>'+
+ '</div>'+
+ '<div class="card"><div class="card-h">Recent vault activity</div><div class="card-b" style="padding-top:6px">'+
+  S.audit.slice(0,6).map(e=>'<div class="feeditem"><div class="ic">'+IC.rep+'</div><div><b>'+esc(e.action)+'</b> — <span class="mono">'+esc(e.target)+'</span><div style="color:var(--muted);font-size:11px">'+esc(e.details)+' · by '+esc(e.user)+'</div></div><span class="when">'+e.t.slice(5,16)+'</span></div>').join('')+
+ '</div></div>';
+}
+
+function statusBadge(st){
+ const map={'Managed':['b-green','g'],'Change pending':['b-amber','a'],'Rotation overdue':['b-amber','a'],'Verification failed':['b-red','r']};
+ const m=map[st]||['b-gray','g'];
+ return '<span class="badge '+m[0]+'"><span class="sdot '+m[1]+'"></span>'+st+'</span>';
+}
+function accounts(){
+ const chips=['All','Windows','*NIX','Database','Network','Cloud','Attention'];
+ const list=S.accounts.filter(a=>{
+  const t=S.platforms.find(p=>p.id===a.platform).type;
+  if(S.acctFilter==='All')return true;
+  if(S.acctFilter==='Attention')return a.status!=='Managed';
+  return t===S.acctFilter;});
+ return '<h1 class="page">Accounts</h1><p class="page-sub">Every privileged credential under management. Click a row for full details, activity, and actions — the daily work of a PAM administrator.</p>'+
+ '<div class="toolbar"><input type="search" placeholder="Search accounts" oninput="filterTable(this,\'accttbl\')">'+
+ chips.map(c=>'<span class="chip '+(S.acctFilter===c?'on':'')+'" onclick="S.acctFilter=\''+c+'\';render()">'+c+'</span>').join('')+
+ '<span style="flex:1"></span><button class="btn" onclick="openOnboard()">+ Onboard account</button></div>'+
+ '<div class="card"><table id="accttbl"><thead><tr><th>Account</th><th>Platform</th><th>Safe</th><th>Status</th><th>Last rotated</th><th style="width:210px">Actions</th></tr></thead><tbody>'+
+ list.map(a=>{
+  const p=S.platforms.find(x=>x.id===a.platform),pt=PTYPE[p.type];
+  return '<tr class="click" onclick="openDrawerAcct('+a.id+')"><td><div class="plat"><div class="pi '+pt.cls+'">'+pt.ic+'</div><div><span class="mono" style="font-weight:600">'+esc(a.user)+'</span><br><span class="mono" style="color:var(--faint);font-size:11px">'+esc(a.address)+'</span></div></div></td>'+
+  '<td>'+esc(p.name)+'</td><td>'+esc(a.safe)+'</td><td>'+statusBadge(a.status)+'</td><td>'+a.lastRotated+'<br><span style="color:var(--faint);font-size:10.5px">'+ago(a.lastRotated)+'</span></td>'+
+  '<td onclick="event.stopPropagation()"><div class="rowactions">'+
+   '<button class="btn sm ghost" onclick="openRetrieve('+a.id+')">Show</button>'+
+   '<button class="btn sm ghost" onclick="openConnect('+a.id+')">Connect</button>'+
+   '<button class="btn sm ghost" onclick="rotate('+a.id+')" '+(a.status==='Change pending'?'disabled':'')+'>Rotate</button>'+
+  '</div></td></tr>';}).join('')+
+ '</tbody></table>'+(list.length?'':'<div class="empty">No accounts match this filter.</div>')+'</div>';
+}
+
+function safes(){
+ return '<h1 class="page">Safes</h1><p class="page-sub">A safe is a container in the vault with its own access-control list. Users only see safes they are members of — safe design <i>is</i> access design.</p>'+
+ '<div class="toolbar"><input type="search" placeholder="Search safes" oninput="filterCards(this)"><span style="flex:1"></span><button class="btn" onclick="openCreateSafe()">+ Create safe</button></div>'+
+ '<div class="safecards" id="safecards">'+S.safes.map(s=>{
+  const n=S.accounts.filter(a=>a.safe===s.name).length;
+  const tc=s.tier==='Tier0'?'tier0':s.tier==='Tier1'?'tier1':s.tier==='Tier2'?'tier2':'tiers';
+  return '<div class="safecard"><h3><span style="color:'+(s.system?'#93a3b5':'#0072ce')+'">'+IC.safe+'</span>'+esc(s.name)+'<span class="tierpill '+tc+'">'+(s.system?'SYSTEM':s.tier)+'</span></h3>'+
+  '<p>'+esc(s.desc)+'</p><div class="meta"><span><b>'+n+'</b> accounts</span><span><b>'+s.members+'</b> members</span><span>CPM: <b>'+esc(s.cpm)+'</b></span></div></div>';}).join('')+'</div>';
+}
+function filterCards(inp){const q=inp.value.toLowerCase();document.querySelectorAll('#safecards .safecard').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none');}
+
+function platforms(){
+ return '<h1 class="page">Platforms</h1><p class="page-sub">A platform is a policy template: it tells CPM how to connect to a class of systems and what rules govern their credentials.</p>'+
+ '<div class="card"><table><thead><tr><th>Platform</th><th>System type</th><th>Rotation interval</th><th>Accounts</th><th>One-time password</th></tr></thead><tbody>'+
+ S.platforms.map(p=>{const pt=PTYPE[p.type];const n=S.accounts.filter(a=>a.platform===p.id).length;
+  return '<tr><td><div class="plat"><div class="pi '+pt.cls+'">'+pt.ic+'</div><div><b>'+esc(p.name)+'</b><br><span class="mono" style="color:var(--faint);font-size:11px">'+p.id+'</span></div></div></td>'+
+  '<td>'+p.type+'</td><td>Every '+p.rotationDays+' days</td><td>'+n+'</td>'+
+  '<td>'+(p.oneTime?'<span class="badge b-blue">Enabled</span>':'<span class="badge b-gray">Disabled</span>')+
+  ' <button class="btn sm ghost" style="margin-left:6px" onclick="toggleOtp(\''+p.id+'\')">'+(p.oneTime?'Disable':'Enable')+'</button></td></tr>';}).join('')+
+ '</tbody></table></div>'+
+ '<p style="margin-top:10px;font-size:11.5px;color:var(--muted)">One-time password rotates the credential immediately after every retrieval — the strongest setting for highly sensitive accounts (already on for AWS break-glass).</p>';
+}
+
+function monitoring(){
+ const live=S.sessions.filter(s=>!s.ended),rec=S.sessions.filter(s=>s.ended);
+ return '<h1 class="page">Session Monitoring</h1><p class="page-sub">Privileged sessions brokered by PSM. Recordings are searchable video with keystroke audit — click Play to review one.</p>'+
+ (live.length?'<div class="card" style="margin-bottom:12px"><div class="card-h"><span class="sdot r" style="animation:pulse 1.2s infinite"></span> Live sessions</div><table><tbody>'+
+  live.map(s=>'<tr><td class="mono">'+s.id+'</td><td class="mono">'+esc(s.user)+'@'+esc(s.address)+'</td><td>'+s.start+'</td><td><span class="badge b-red">● LIVE</span></td></tr>').join('')+'</tbody></table></div>':'')+
+ '<div class="card"><div class="card-h">Recordings</div><table><thead><tr><th>Session</th><th>Account</th><th>Initiated by</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>'+
+ rec.map(s=>'<tr><td class="mono">'+s.id+'</td><td class="mono">'+esc(s.user)+'@'+esc(s.address)+'</td><td>'+esc(s.by)+'</td><td>'+s.start+'</td><td>'+s.dur+'</td>'+
+  '<td><button class="btn sm ghost" onclick="openPlayer(\''+s.id+'\')">▶ Play</button></td></tr>').join('')+
+ '</tbody></table>'+(rec.length?'':'<div class="empty">No recordings yet. Use Connect on an account.</div>')+'</div>';
+}
+
+function events(){
+ return '<h1 class="page">Security Events</h1><p class="page-sub">Privileged Threat Analytics (PTA) correlates vault activity with endpoint and network telemetry to flag anomalous privileged behavior.</p>'+
+ '<div class="card"><table><thead><tr><th style="width:70px">Risk</th><th>Event</th><th>Details</th><th>Detected</th><th>Status</th></tr></thead><tbody>'+
+ S.events.map(e=>'<tr><td><div class="risk" style="background:'+riskColor(e.risk)+'">'+e.risk+'</div></td><td><b>'+esc(e.t)+'</b></td><td style="color:var(--muted)">'+esc(e.d)+'</td><td>'+e.when+'</td><td><span class="badge '+(e.risk>=80?'b-red':'b-amber')+'">Open</span></td></tr>').join('')+
+ '</tbody></table></div>'+
+ '<p style="margin-top:10px;font-size:11.5px;color:var(--muted)">Risk 80+ events (e.g. suspected credential theft) typically trigger automatic response: rotate the credential, suspend the user, or terminate the session.</p>';
+}
+
+function reports(){
+ return '<h1 class="page">Reports &amp; Audit</h1><p class="page-sub">The vault\u2019s tamper-evident activity log. Every privileged action is attributable to a person, a time, and a reason.</p>'+
+ '<div class="toolbar"><input type="search" placeholder="Filter events" oninput="filterTable(this,\'audtbl\')"><span style="flex:1"></span><button class="btn ghost" onclick="exportCsv()">⬇ Export CSV</button></div>'+
+ '<div class="card"><table id="audtbl"><thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>'+
+ S.audit.map(e=>'<tr><td class="mono" style="white-space:nowrap">'+e.t+'</td><td class="mono">'+esc(e.user)+'</td><td><b>'+esc(e.action)+'</b></td><td class="mono">'+esc(e.target)+'</td><td style="color:var(--muted)">'+esc(e.details)+'</td></tr>').join('')+
+ '</tbody></table></div>';
+}
+
+function filterTable(inp,id){const q=inp.value.toLowerCase();document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');}
+
+/* ================= DRAWER ================= */
+function openDrawerAcct(id){
+ const a=S.accounts.find(x=>x.id===id),p=S.platforms.find(x=>x.id===a.platform),pt=PTYPE[p.type];
+ const acts=S.audit.filter(e=>e.target.includes(a.user)&&e.target.includes(a.address)).slice(0,6);
+ document.getElementById('drawer').innerHTML=
+  '<div class="drawer-h"><span class="x" onclick="closeDrawer()">&times;</span><h3>'+esc(a.user)+'</h3><div class="sub">'+esc(a.address)+' · '+esc(p.name)+'</div></div>'+
+  '<div class="drawer-acts">'+
+   '<button class="btn sm" onclick="openRetrieve('+a.id+')">Show password</button>'+
+   '<button class="btn sm ghost" onclick="openConnect('+a.id+')">Connect (PSM)</button>'+
+   '<button class="btn sm ghost" onclick="rotate('+a.id+')">Rotate</button>'+
+   '<button class="btn sm ghost" onclick="verify('+a.id+')">Verify</button>'+
+  '</div>'+
+  '<div class="drawer-b">'+
+   '<div class="dsec">PROPERTIES</div>'+
+   '<div class="dfield"><span class="k">Status</span><span class="v">'+statusBadge(a.status)+'</span></div>'+
+   '<div class="dfield"><span class="k">Safe</span><span class="v">'+esc(a.safe)+'</span></div>'+
+   '<div class="dfield"><span class="k">Platform</span><span class="v">'+esc(p.id)+'</span></div>'+
+   '<div class="dfield"><span class="k">Rotation policy</span><span class="v">Every '+p.rotationDays+' days'+(p.oneTime?' · one-time':'')+'</span></div>'+
+   '<div class="dfield"><span class="k">Last rotated</span><span class="v">'+a.lastRotated+' ('+ago(a.lastRotated)+')</span></div>'+
+   '<div class="dfield"><span class="k">Managed by</span><span class="v">PasswordManager (CPM)</span></div>'+
+   '<div class="dsec">RECENT ACTIVITY</div>'+
+   (acts.length?acts.map(e=>'<div class="actline"><b>'+esc(e.action)+'</b> — '+esc(e.details)+'<div class="t">'+e.t+' · '+esc(e.user)+'</div></div>').join(''):'<div style="color:var(--faint);font-size:12px;padding:8px 0">No recorded activity for this account yet.</div>')+
+  '</div>';
+ document.getElementById('drawer').classList.add('show');
+}
+function closeDrawer(){document.getElementById('drawer').classList.remove('show');}
+
+/* ================= MODALS & ACTIONS ================= */
+const overlay=document.getElementById('overlay'),modal=document.getElementById('modal');
+function openModal(html,wide){modal.className='modal'+(wide?' wide':'');modal.innerHTML=html;overlay.classList.add('show');}
+function closeModal(){overlay.classList.remove('show');modal.innerHTML='';clearInterval(liveTimer);clearInterval(playTimer);}
+overlay.onclick=e=>{if(e.target===overlay)closeModal();};
+
+function openCreateSafe(){
+ openModal('<div class="modal-h">Create safe <span class="x" onclick="closeModal()">&times;</span></div><div class="modal-b">'+
+  '<div class="field"><label>Safe name</label><input id="f_sname" placeholder="e.g. WIN-Tier1-SQLAdmins" maxlength="28"><div class="help">Convention: PLATFORM-TIER-PURPOSE. Max 28 characters, no spaces.</div><div class="err" id="e_sname"></div></div>'+
+  '<div class="field"><label>Description</label><textarea id="f_sdesc" rows="2" placeholder="What lives here, and which team owns it"></textarea><div class="err" id="e_sdesc"></div></div>'+
+  '<div class="field"><label>Tier</label><select id="f_stier"><option>Tier0</option><option selected>Tier1</option><option>Tier2</option></select></div>'+
+  '<div class="field"><label>Managing CPM</label><select id="f_scpm"><option>PasswordManager</option><option>PasswordManager-DR</option></select><div class="help">The CPM instance responsible for rotating credentials in this safe.</div></div>'+
+ '</div><div class="modal-f"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="createSafe()">Create safe</button></div>');
+}
+function createSafe(){
+ const name=document.getElementById('f_sname').value.trim(),desc=document.getElementById('f_sdesc').value.trim();
+ const en=document.getElementById('e_sname'),ed=document.getElementById('e_sdesc');let ok=true;
+ en.style.display=ed.style.display='none';
+ if(!name||/\s/.test(name)){en.textContent=name?'Safe names cannot contain spaces.':'A safe name is required.';en.style.display='block';ok=false;}
+ else if(S.safes.some(s=>s.name.toLowerCase()===name.toLowerCase())){en.textContent='A safe with this name already exists.';en.style.display='block';ok=false;}
+ if(!desc){ed.textContent='A description is required — undocumented safes are an audit finding.';ed.style.display='block';ok=false;}
+ if(!ok)return;
+ S.safes.splice(S.safes.length-2,0,{name,desc,cpm:document.getElementById('f_scpm').value,tier:document.getElementById('f_stier').value,members:1,system:false,seeded:false});
+ audit('Safe created',name,desc);closeModal();toast('Safe '+name+' created');render();
+}
+
+function openOnboard(){
+ const userSafes=S.safes.filter(s=>!s.system);
+ openModal('<div class="modal-h">Onboard account <span class="x" onclick="closeModal()">&times;</span></div><div class="modal-b">'+
+  '<div class="field"><label>Platform</label><select id="f_aplat">'+S.platforms.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select><div class="help">Determines how CPM connects to the target and which policy applies.</div></div>'+
+  '<div class="field"><label>Safe</label><select id="f_asafe">'+userSafes.map(s=>'<option '+(s.seeded?'':'selected')+'>'+esc(s.name)+'</option>').join('')+'</select></div>'+
+  '<div class="field"><label>Address</label><input id="f_aaddr" placeholder="e.g. sql01.corp.local or 10.20.4.11"><div class="err" id="e_aaddr"></div></div>'+
+  '<div class="field"><label>Username</label><input id="f_auser" placeholder="e.g. sa, root, corp\\svc-backup"><div class="err" id="e_auser"></div></div>'+
+  '<div class="field"><label>Current password</label><input id="f_apw" type="password" placeholder="The existing credential to vault"><div class="help">Leave blank to auto-generate. In production, CPM can also reconcile unknown passwords.</div></div>'+
+ '</div><div class="modal-f"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="onboard()">Onboard</button></div>');
+}
+function onboard(){
+ const addr=document.getElementById('f_aaddr').value.trim(),user=document.getElementById('f_auser').value.trim();
+ const ea=document.getElementById('e_aaddr'),eu=document.getElementById('e_auser');let ok=true;
+ ea.style.display=eu.style.display='none';
+ if(!addr){ea.textContent='An address (hostname or IP) is required.';ea.style.display='block';ok=false;}
+ if(!user){eu.textContent='A username is required.';eu.style.display='block';ok=false;}
+ if(!ok)return;
+ const a={id:S.nextId++,user,address:addr,platform:document.getElementById('f_aplat').value,safe:document.getElementById('f_asafe').value,status:'Managed',lastRotated:today(),pw:document.getElementById('f_apw').value||genPw(),seeded:false};
+ S.accounts.push(a);
+ audit('Account onboarded',user+'@'+addr,'Safe: '+a.safe+' · Platform: '+a.platform);
+ closeModal();toast('Account onboarded into '+a.safe);render();
+}
+
+function openRetrieve(id){
+ const a=S.accounts.find(x=>x.id===id);
+ openModal('<div class="modal-h">Show password — <span class="mono">'+esc(a.user)+'</span> <span class="x" onclick="closeModal()">&times;</span></div><div class="modal-b">'+
+  '<p style="font-size:12.5px;color:var(--muted);margin-bottom:11px">Retrieving a credential is a privileged action. Provide a business reason — it becomes part of the permanent audit record.</p>'+
+  '<div class="field"><label>Reason</label><input id="f_reason" placeholder="e.g. INC-1042 — emergency patch on '+esc(a.address)+'"><div class="err" id="e_reason"></div></div>'+
+  '<div id="revealwrap"></div>'+
+ '</div><div class="modal-f"><button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" id="revealbtn" onclick="doRetrieve('+id+')">Show password</button></div>');
+}
+function doRetrieve(id){
+ const a=S.accounts.find(x=>x.id===id),reason=document.getElementById('f_reason').value.trim();
+ const er=document.getElementById('e_reason');er.style.display='none';
+ if(!reason){er.textContent='A reason is required by policy.';er.style.display='block';return;}
+ const p=S.platforms.find(x=>x.id===a.platform);
+ document.getElementById('revealwrap').innerHTML=
+  '<div class="reveal"><span>'+esc(a.pw)+'</span><button class="btn sm" onclick="copyPw(\''+esc(a.pw)+'\')">Copy</button></div>'+
+  '<p style="font-size:11px;color:var(--faint);margin-top:7px">Logged: retrieval by d.banks — "'+esc(reason)+'".'+(p.oneTime?' <b>One-time policy: this credential is now being rotated.</b>':'')+'</p>';
+ document.getElementById('revealbtn').style.display='none';
+ S.retrievedWithReason=true;
+ audit('Password retrieved',a.user+'@'+a.address,'Reason: '+reason);
+ if(p.oneTime)setTimeout(()=>rotate(id,true),800);
+}
+function copyPw(pw){navigator.clipboard&&navigator.clipboard.writeText(pw);toast('Password copied to clipboard');}
+
+function rotate(id,auto){
+ const a=S.accounts.find(x=>x.id===id);
+ if(a.status==='Change pending')return;
+ a.status='Change pending';
+ audit(auto?'Rotation triggered (one-time policy)':'Rotation requested',a.user+'@'+a.address,'CPM change scheduled');
+ render();closeDrawer();
+ setTimeout(()=>{
+  a.pw=genPw();a.status='Managed';a.lastRotated=today();
+  if(!auto)S.rotatedByUser=true;
+  audit('Password changed by CPM',a.user+'@'+a.address,'Rotation successful');
+  toast('CPM rotated '+a.user+'@'+a.address);render();
+ },2200);
+}
+function verify(id){
+ const a=S.accounts.find(x=>x.id===id);
+ toast('CPM verifying '+a.user+'@'+a.address+'…');
+ setTimeout(()=>{
+  if(a.status==='Verification failed'){audit('Verification failed',a.user+'@'+a.address,'Password mismatch — reconcile recommended');toast('Verification FAILED — reconcile recommended');}
+  else{audit('Password verified by CPM',a.user+'@'+a.address,'Vaulted credential matches target');toast('Verification successful');}
+  render();
+ },1400);
+}
+
+const NIXLINES=a=>[['p','d.banks connected via PSM — auth as '+a.user+'@'+a.address],['','Last login: Tue Jul 14 09:12:44 2026 from psm01.corp.local'],['p','# uptime'],['',' 14:02:11 up 84 days,  3:12,  1 user,  load average: 0.04'],['p','# systemctl status nginx --no-pager | head -3'],['','● nginx.service - A high performance web server\n   Loaded: loaded (/lib/systemd/system/nginx.service; enabled)\n   Active: active (running) since Mon 2026-04-21'],['p','# tail -1 /var/log/secure'],['','sshd[8812]: Accepted publickey for '+a.user+' from 10.20.1.15 (psm01)']];
+const WINLINES=a=>[['p','Establishing RDP through PSM01 → '+a.address+' …'],['','Credential for '+a.user+' injected server-side — never displayed.'],['p','C:\\Windows\\system32> whoami'],['',a.user.toLowerCase()],['p','C:\\Windows\\system32> query session'],['',' SESSIONNAME   USERNAME        ID  STATE\n rdp-tcp#12    '+a.user.split('\\').pop()+'      2  Active'],['p','C:\\Windows\\system32> gpupdate /target:computer /force'],['','Updating policy...\nComputer Policy update has completed successfully.']];
+
+let liveTimer=null,playTimer=null;
+function openConnect(id){
+ const a=S.accounts.find(x=>x.id===id);
+ const sid='PSM-'+String(999+S.sessions.length+1).padStart(4,'0');
+ const sess={id:sid,user:a.user,address:a.address,start:now(),ended:false,t0:Date.now(),by:'d.banks'};
+ S.sessions.unshift(sess);
+ audit('PSM session started',a.user+'@'+a.address,'Session '+sid+' — credential injected by PSM');
+ openModal('<div class="modal-h">PSM session — <span class="mono">'+esc(a.address)+'</span> <span class="x" onclick="endSession(\''+sid+'\')">&times;</span></div><div class="modal-b">'+
+  '<div class="recbanner"><span class="recdot"></span> RECORDING · '+sid+' · <span id="stimer">00:00</span> · credential injected — never displayed</div>'+
+  '<div class="term" id="term"></div>'+
+  '<p style="font-size:11px;color:var(--faint);margin-top:9px">You are connected <em>through</em> the PSM server, not directly to the target. Ending the session stores the recording.</p>'+
+ '</div><div class="modal-f"><button class="btn danger" onclick="endSession(\''+sid+'\')">End session</button></div>',true);
+ const lines=(a.platform==='UnixSSH'?NIXLINES:WINLINES)(a);
+ typeLines(lines,'term');
+ liveTimer=setInterval(()=>{const el=document.getElementById('stimer');if(!el)return clearInterval(liveTimer);
+  const s=Math.floor((Date.now()-sess.t0)/1000);
+  el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},500);
+}
+function typeLines(lines,elId){
+ const term=document.getElementById(elId);let i=0;
+ term.innerHTML='<span class="cursor"></span>';
+ const feed=setInterval(()=>{
+  if(!document.getElementById(elId)||i>=lines.length){clearInterval(feed);return;}
+  const [cls,txt]=lines[i++];
+  term.querySelector('.cursor').remove();
+  term.innerHTML+='<div class="'+cls+'">'+esc(txt).replace(/\n/g,'<br>')+'</div><span class="cursor"></span>';
+  term.scrollTop=term.scrollHeight;
+ },650);
+}
+function endSession(sid){
+ const s=S.sessions.find(x=>x.id===sid);
+ if(s&&!s.ended){
+  s.ended=true;
+  const secs=Math.max(1,Math.floor((Date.now()-s.t0)/1000));
+  s.dur=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+  audit('PSM session ended',s.user+'@'+s.address,'Recording stored ('+s.dur+')');
+  toast('Session '+sid+' recorded');
+ }
+ closeModal();render();
+}
+function openPlayer(sid){
+ const s=S.sessions.find(x=>x.id===sid);
+ const a={user:s.user,address:s.address,platform:s.address.includes('ora-')?'OracleDB':(s.user==='root'?'UnixSSH':'Win')};
+ openModal('<div class="modal-h">Recording — '+sid+' <span class="x" onclick="closeModal()">&times;</span></div><div class="modal-b">'+
+  '<div class="playbar">▶ Replaying <span class="mono" style="color:#cfe3f5">'+esc(s.user)+'@'+esc(s.address)+'</span><div class="track"><div class="fill" id="pfill"></div></div><span>'+s.dur+'</span></div>'+
+  '<div class="term" id="pterm"></div>'+
+  '<p style="font-size:11px;color:var(--faint);margin-top:9px">In production this is full session video with searchable keystrokes and SQL/command audit.</p>'+
+ '</div><div class="modal-f"><button class="btn ghost" onclick="closeModal()">Close</button></div>',true);
+ const lines=(a.platform==='UnixSSH'?NIXLINES:WINLINES)({user:s.user,address:s.address,platform:a.platform});
+ typeLines(lines,'pterm');
+ let pct=0;playTimer=setInterval(()=>{const f=document.getElementById('pfill');if(!f)return clearInterval(playTimer);pct=Math.min(100,pct+2.2);f.style.width=pct+'%';if(pct>=100)clearInterval(playTimer);},130);
+ audit('Recording reviewed',s.user+'@'+s.address,'Session '+sid+' played back');
+}
+
+function toggleOtp(pid){
+ const p=S.platforms.find(x=>x.id===pid);p.oneTime=!p.oneTime;
+ audit('Platform policy changed',p.name,'One-time password '+(p.oneTime?'enabled':'disabled'));
+ toast(p.name+': one-time password '+(p.oneTime?'enabled':'disabled'));render();
+}
+function exportCsv(){
+ const rows=[['time_utc','user','action','target','details'],...S.audit.map(e=>[e.t,e.user,e.action,e.target,e.details])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ link.download='vault-audit-export.csv';link.click();
+ S.exported=true;audit('Audit exported','vault-audit-export.csv',S.audit.length+' events');
+ toast('Audit trail exported');
+}
+
+/* notifications */
+function toggleNotif(e){
+ e.stopPropagation();
+ const p=document.getElementById('notifpanel');
+ p.classList.toggle('show');
+ document.getElementById('notifbody').innerHTML=S.events.map(ev=>
+  '<div class="notif" onclick="go(\'events\');document.getElementById(\'notifpanel\').classList.remove(\'show\')">'+
+  '<div class="risk" style="background:'+riskColor(ev.risk)+'">'+ev.risk+'</div><div><div class="t">'+esc(ev.t)+'</div><div class="d">'+esc(ev.d)+'</div></div></div>').join('');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.notifpanel')&&!e.target.closest('.tb-ic'))document.getElementById('notifpanel').classList.remove('show');});
+document.getElementById('gsearch').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){go('accounts');setTimeout(()=>{const inp=document.querySelector('#accttbl') ? document.querySelector('.toolbar input[type=search]'):null;if(inp){inp.value=e.target.value;filterTable(inp,'accttbl');}},50);}
+});
+
+/* boot */
+audit('Vault sign-in','SANDBOX-VAULT-01','d.banks authenticated (LDAP)');
+LABS[0]._open=true;
+renderLabs();render();
+</script>
+</body>
+</html>
